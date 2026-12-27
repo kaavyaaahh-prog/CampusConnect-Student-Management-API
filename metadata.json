@@ -1,0 +1,6 @@
+{
+  "name": "CampusConnect",
+  "description": "Full-stack student management platform with Express REST API, MySQL 8 integration, analytics, CSV import/export, API explorer, and 12 dark themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

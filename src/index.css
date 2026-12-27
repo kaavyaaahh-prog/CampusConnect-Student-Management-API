@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+:root {
+  --bg-main: #100F17;
+  --bg-sidebar: #171522;
+  --bg-card: #201D2C;
+  --bg-elevated: #2A263A;
+  --bg-input: #14121D;
+  --accent-primary: #A78BFA;
+  --accent-primary-hover: #9061F9;
+  --accent-secondary: #F0ABFC;
+  --accent-tertiary: #C4B5FD;
+  --accent-muted: rgba(167, 139, 250, 0.14);
+  --glow-soft: rgba(167, 139, 250, 0.18);
+  --text-main: #F5F3FF;
+  --text-muted: #A8A3B8;
+  --text-subtle: #77718B;
+  --border-subtle: #343044;
+  --border-strong: #4A4461;
+  --button-text: #141021;
+  --status-success: #34D399;
+  --status-warning: #FBBF24;
+  --status-danger: #FB7185;
+  --font-heading: 'Manrope', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Expressive heading hierarchy distinct from DM Sans UI copy */
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: -0.024em;
+}
+
+/* Technical content: API endpoints, SQL, IDs, code blocks */
+code, pre, kbd, .font-mono-code {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined focus treatment for form controls & navigation */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 0 0 3px var(--accent-muted);
+}
+
+/* Subtle surface cards & hover elevation */
+.cc-surface {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cc-surface-hover:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+/* Subtle ambient radial lighting for hero canvas */
+.cc-hero-glow {
+  background-image:
+    radial-gradient(ellipse 65% 50% at 18% 0%, var(--glow-soft), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 88% 12%, color-mix(in srgb, var(--accent-secondary) 11%, transparent), transparent 70%);
+}
+
+/* Smooth gentle ambient pulse for background mesh */
+@keyframes cc-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -10px, 0) scale(1.03); }
+}
+
+.cc-ambient-orb {
+  animation: cc-drift 12s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Subtle page transition on dashboard route switch */
+@keyframes cc-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cc-page-enter {
+  animation: cc-page-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Subtle dotted grid backdrop for landing editorial contrast */
+.cc-grid-pattern {
+  background-image: radial-gradient(color-mix(in srgb, var(--text-subtle) 22%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+  border: 2px solid var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* Skeleton shimmer */
+@keyframes cc-shimmer {
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 0.82; }
+}
+
+.cc-skeleton {
+  background-color: var(--bg-elevated);
+  animation: cc-shimmer 1.5s ease-in-out infinite;
+}
+
+/* Print report styling */
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

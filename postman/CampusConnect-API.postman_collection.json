@@ -1,0 +1,298 @@
+{
+  "info": {
+    "name": "CampusConnect Student Management API",
+    "description": "Complete REST API testing collection for CampusConnect (Express.js + MySQL 8).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "studentId",
+      "value": "1"
+    },
+    {
+      "key": "notificationId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        },
+        "description": "Checks Express API health and MySQL connection status. Returns 200 when MySQL is connected, 503 when disconnected."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 (connected) or 503 (disconnected)', function () {",
+              "  pm.expect([200, 503]).to.include(pm.response.code);",
+              "});",
+              "pm.test('Response includes api and database objects', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.have.property('api');",
+              "  pm.expect(json).to.have.property('database');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Register Student",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Mehta\",\n  \"email\": \"aarav.mehta@campus.edu\",\n  \"department\": \"Computer Science\",\n  \"year\": 3,\n  \"phone\": \"+1-555-0101\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        },
+        "description": "Expected status: 201 Created. Saves created studentId to collection variable."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "const json = pm.response.json();",
+              "if (json.data && json.data.id) { pm.collectionVariables.set('studentId', String(json.data.id)); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Retrieve All Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students?page=1&limit=10&sortBy=created_at&sortOrder=desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" },
+            { "key": "sortBy", "value": "created_at" },
+            { "key": "sortOrder", "value": "desc" }
+          ]
+        },
+        "description": "Expected status: 200 OK. Supports search, department, year, sortBy, sortOrder, page, limit."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Retrieve Student by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "{{studentId}}"]
+        },
+        "description": "Expected status: 200 OK (or 404 if not found). Returns student profile and related activity logs."
+      }
+    },
+    {
+      "name": "5. Update Student",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Mehta\",\n  \"email\": \"aarav.mehta@campus.edu\",\n  \"department\": \"Data Science\",\n  \"year\": 4,\n  \"phone\": \"+1-555-0199\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "{{studentId}}"]
+        },
+        "description": "Expected status: 200 OK."
+      }
+    },
+    {
+      "name": "6. Duplicate Email Validation",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Duplicate User\",\n  \"email\": \"aarav.mehta@campus.edu\",\n  \"department\": \"Computer Science\",\n  \"year\": 2,\n  \"phone\": \"+1-555-0155\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        },
+        "description": "Expected status: 409 Conflict with code DUPLICATE_EMAIL."
+      }
+    },
+    {
+      "name": "7. Invalid Student Data Validation",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-an-email\",\n  \"department\": \"\",\n  \"year\": 9,\n  \"phone\": \"123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students"]
+        },
+        "description": "Expected status: 400 Bad Request with code VALIDATION_ERROR and details array."
+      }
+    },
+    {
+      "name": "8. Analytics Overview",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/analytics/overview",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "analytics", "overview"]
+        },
+        "description": "Expected status: 200 OK."
+      }
+    },
+    {
+      "name": "9. Department Analytics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/analytics/departments",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "analytics", "departments"]
+        },
+        "description": "Expected status: 200 OK."
+      }
+    },
+    {
+      "name": "10. Registration Trends",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/analytics/registrations",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "analytics", "registrations"]
+        },
+        "description": "Expected status: 200 OK."
+      }
+    },
+    {
+      "name": "11. Activity Logs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/activity-logs?page=1&limit=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "activity-logs"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "20" }
+          ]
+        },
+        "description": "Expected status: 200 OK."
+      }
+    },
+    {
+      "name": "12. Notifications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/notifications",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "notifications"]
+        },
+        "description": "Expected status: 200 OK."
+      }
+    },
+    {
+      "name": "13. Mark Notification Read",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/notifications/{{notificationId}}/read",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "notifications", "{{notificationId}}", "read"]
+        },
+        "description": "Expected status: 200 OK."
+      }
+    },
+    {
+      "name": "14. CSV Import",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"csv\": \"name,email,department,year,phone\\nSophia Chen,sophia.chen@campus.edu,Data Science,2,+1-555-0102\\nLiam Patel,liam.patel@campus.edu,Electrical Engineering,4,+1-555-0103\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/students/import",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "import"]
+        },
+        "description": "Expected status: 200 OK with totalRows, successCount, failedCount, and errors."
+      }
+    },
+    {
+      "name": "15. CSV Export",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/export",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "export"]
+        },
+        "description": "Expected status: 200 OK with text/csv attachment."
+      }
+    },
+    {
+      "name": "16. Delete Student",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "students", "{{studentId}}"]
+        },
+        "description": "Expected status: 200 OK."
+      }
+    }
+  ]
+}
